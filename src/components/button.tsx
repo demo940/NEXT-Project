@@ -1,0 +1,28 @@
+import React from 'react';
+
+interface ButtonProps {
+    label: string,
+    onClick?: () => void,
+    className?: string,
+    disabled?: boolean
+}
+const Button: React.FC<ButtonProps> = ({
+  label,
+  onClick,
+  className = '',
+  disabled = false,
+}) => {
+  return (
+    <button
+      type="submit" 
+      onClick={onClick} 
+      disabled={disabled}
+      className={`flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${className}`}
+    >
+      {label}
+    </button>
+  );
+};
+
+
+export default Button;
