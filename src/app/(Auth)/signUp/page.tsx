@@ -1,7 +1,10 @@
 'use client';
 import Button from "@/src/components/button";
-import Link from "next/link"; // ✅ import Link from next
+import { useSignUpMutation } from "@/src/store/api/authApi";
+import Link from "next/link"; 
+import { useRouter } from "next/navigation";
 import { ChangeEvent, useState } from "react";
+import toast from "react-hot-toast";
 
 interface UserAuth {
   email: string;
@@ -14,6 +17,9 @@ const SignUp = () => {
     password: ""
   });
 
+  const [SignUp, { isLoading, data, error }] = useSignUpMutation();
+  const router = useRouter()
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const key = e.target.name as keyof UserAuth;
     const value = e.target.value;
@@ -23,13 +29,26 @@ const SignUp = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("User submitted the form", userAuthVal);
-  };
+ const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  try {
+    const result = await SignUp(userAuthVal).unwrap();  
+
+    toast.success("Signup successful! 🎉");
+    router.push("/signin");
+
+  } catch (error: any) {
+    const message = error?.data?.error|| "Signup failed. Please try again.";
+
+    toast.error(message);
+  }
+};
+
 
   return (
     <div className="w-full h-screen px-6 py-12 lg:px-8 flex flex-col justify-center items-center bg-gray-900">
+      
       <div className="sm:w-full sm:max-w-auto my-4">
         <h2 className="text-center text-2xl/9 font-bold tracking-tight text-white">
           Sign Up your Account
@@ -61,7 +80,7 @@ const SignUp = () => {
           </div>
 
           <div className="mt-4">
-            <Button label="Sign UP" />
+            <Button label="Sign UP" disabled={isLoading}/>
           </div>
 
           <p className="mt-4 text-center text-sm text-gray-300">
